@@ -1,644 +1,237 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <title>Roogle</title>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Roogle: Найдётся всё (или почти всё)</title>
     <style>
-        /* Изолируем стили, чтобы страница публикации осталась вообще без CSS */
-        #gbar-container, #roogle-search-view, #roogle-results-view, 
-        #roogle-maps-view, #roogle-news-view, #roogle-gmail-view, .roogle-footer {
+        /* Стиль в духе Яндекса 2012 года */
+        body {
             font-family: Arial, sans-serif;
             font-size: 13px;
-            color: #222;
-            background: #fff;
+            color: #000000;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
         }
 
-        /* ================= 1. СТИЛИ GBAR (ПАНЕЛЬ 2010) ================= */
-        #gbar-container {
-            background: #2d2d2d;
-            height: 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 10px;
-            box-sizing: border-box;
-        }
-        #gbar-container .left-links a {
-            color: #ccc;
-            text-decoration: none;
+        /* Логотип в стиле старого Яндекса: красная первая буква */
+        .logo {
+            font-size: 36px;
             font-weight: bold;
-            margin-right: 15px;
-            font-size: 12px;
-        }
-        #gbar-container .left-links a:hover {
-            text-decoration: underline;
-        }
-        #gbar-container .left-links a.active {
-            color: #fff;
-        }
-        #gbar-container .secret-btn {
-            color: #2d2d2d; /* Полная маскировка под цвет панели */
+            font-family: "Arial Black", Gadget, sans-serif;
             text-decoration: none;
-            font-size: 11px;
-            transition: color 0.1s;
-            cursor: pointer;
-            user-select: none;
+            padding-right: 20px;
+            vertical-align: middle;
+            white-space: nowrap;
         }
-        #gbar-container .secret-btn:hover {
-            color: #fff; /* Становится видимой при наведении */
-            text-decoration: underline;
+        .logo .red-letter {
+            color: #ff0000;
+        }
+        .logo .black-letters {
+            color: #000000;
         }
 
-        /* ================= 2. ОБЩИЕ СТИЛИ ПОИСКА И КНОПОК ================= */
-        .roogle-logo {
-            font-size: 88px;
-            font-family: "Times New Roman", Times, serif;
-            letter-spacing: -4px;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.15);
-            user-select: none;
+        /* Поисковая строка с фирменной жёлтой рамкой */
+        .search-box-container {
+            vertical-align: middle;
+            width: 100%;
         }
-        .roogle-logo .r { color: #4285F4; }
-        .roogle-logo .o1 { color: #EA4335; }
-        .roogle-logo .o2 { color: #FBBC05; }
-        .roogle-logo .g { color: #4285F4; }
-        .roogle-logo .l { color: #34A853; }
-        .roogle-logo .e { color: #EA4335; }
+        
+        .search-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
 
-        .google-input {
-            width: 573px;
-            height: 25px;
-            font-size: 17px;
-            padding: 3px 5px;
-            border: 1px solid #ccc;
-            border-top-color: #999;
+        .input-cell {
+            border: 3px solid #ffcc00;
+            border-right: none;
+            background: #ffffff;
+            padding: 0;
+            margin: 0;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 30px;
+            border: none;
+            padding: 0 5px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
             outline: none;
         }
-        .google-input:focus { border-color: #4d90fe; }
 
-        .google-btn {
-            height: 29px;
-            background: linear-gradient(top, #f5f5f5, #f1f1f1);
-            background-color: #f5f5f5;
-            border: 1px solid #dcdcdc;
-            border-radius: 2px;
-            color: #444;
-            font-weight: bold;
-            font-size: 11px;
-            padding: 0 12px;
-            cursor: pointer;
-        }
-        .google-btn:hover {
-            background-color: #f8f8f8;
-            border-color: #c6c6c6;
-            color: #111;
-            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
-        }
-
-        /* Подвал */
-        .roogle-footer {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            background: #f2f2f2;
-            border-top: 1px solid #e4e4e4;
-            padding: 10px 20px;
-            box-sizing: border-box;
-            display: flex;
-            justify-content: space-between;
-            z-index: 10;
-        }
-        .roogle-footer a, .roogle-footer button {
-            color: #666;
-            text-decoration: none;
-            font-size: 12px;
-            background: none;
-            border: none;
+        /* Знаменитая кнопка "Найти" в виде жёлтой стрелки */
+        .button-cell {
+            background-color: #ffcc00;
+            border: 3px solid #ffcc00;
             padding: 0;
+            margin: 0;
+            width: 80px;
+        }
+
+        .search-button {
+            width: 100%;
+            height: 32px;
+            background: #ffcc00;
+            border: none;
+            font-size: 15px;
+            font-weight: bold;
+            color: #000000;
             cursor: pointer;
-            margin-right: 15px;
         }
-        .roogle-footer a:hover, .roogle-footer button:hover { text-decoration: underline; }
-        .roogle-footer button.create-site-btn { font-weight: bold; color: #3366cc; }
+        .search-button:hover {
+            background: #ffd633;
+        }
 
-        /* Стили выдачи результатов */
-        .results-header {
-            background: #f1f1f1;
-            border-bottom: 1px solid #e4e4e4;
-            padding: 12px 20px;
-            display: flex;
-            align-items: center;
+        /* Стилизация результатов поиска */
+        .results-container {
+            max-width: 650px;
+            margin-left: 150px; /* Отступ под логотип как в оригинале */
         }
-        .results-header .mini-logo {
-            font-size: 32px;
-            letter-spacing: -1px;
-            margin-right: 25px;
+
+        .result-item {
+            margin-bottom: 20px;
+        }
+
+        .result-title {
+            font-size: 16px;
+            color: #1a0dab;
+            text-decoration: underline;
             cursor: pointer;
-            font-family: "Times New Roman", Times, serif;
         }
-        .results-header .google-input { width: 450px; height: 22px; font-size: 15px; }
-        .results-header .google-btn { margin-left: 10px; height: 30px; }
-
-        .results-layout { display: flex; padding: 20px; }
-        .results-sidebar { width: 150px; margin-right: 40px; flex-shrink: 0; }
-        .results-sidebar ul { list-style: none; padding: 0; margin: 0; }
-        .results-sidebar li { padding: 6px 8px; color: #555; cursor: default; }
-        .results-sidebar li.active {
-            font-weight: bold; color: #222; background: #f1f1f1;
-            border-left: 3px solid #dd4b39; padding-left: 5px;
-        }
-        .results-main { flex-grow: 1; max-width: 650px; margin-bottom: 60px;}
-
-        /* Элемент стандартной выдачи */
-        .result-item { margin-bottom: 23px; line-height: 1.23; }
-        .result-item h3 { margin: 0 0 2px 0; font-size: 16px; font-weight: normal; }
-        .result-item h3 a { color: #1122cc; text-decoration: none; }
-        .result-item h3 a:hover { text-decoration: underline; }
-        .result-item .result-url { color: #008000; display: flex; align-items: center; gap: 5px; }
-        .result-item .result-icon { width: 16px; height: 16px; object-fit: contain; }
-
-        /* Элемент видео-выдачи */
-        .video-item { display: flex; gap: 15px; margin-bottom: 20px; }
-        .video-thumb { 
-            width: 120px; height: 90px; background: #e1e1e1; border: 1px solid #ccc;
-            position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
-        }
-        .video-thumb .play-icon { font-size: 24px; color: #999; }
-        .video-thumb .duration { 
-            position: absolute; bottom: 2px; right: 2px; background: #000; 
-            color: #fff; font-size: 10px; padding: 1px 3px; opacity: 0.8; 
+        .result-title:hover {
+            color: #ff0000;
         }
 
-        /* ================= 3. ИНТЕРФЕЙСЫ ОТДЕЛЬНЫХ ВКЛАДОК ================= */
-        
-        /* Главная ВЕБ */
-        #roogle-search-view .main-wrapper { display: flex; flex-direction: column; align-items: center; margin-top: 140px; }
-        #roogle-search-view .buttons-row { margin-top: 15px; }
-
-        /* КАРТЫ (2010) */
-        #roogle-maps-view { display: none; height: calc(100vh - 30px); }
-        .maps-layout { display: flex; hieght: 100%; height: calc(100vh - 70px); }
-        .maps-sidebar { width: 300px; border-right: 1px solid #ccc; padding: 15px; box-sizing: border-box; background: #fcfcfc; }
-        .maps-sidebar h2 { font-size: 16px; margin-top: 0; }
-        .maps-input { width: 100%; padding: 4px; margin-bottom: 10px; box-sizing: border-box; }
-        .maps-canvas { flex-grow: 1; background: #e5e3df; position: relative; display: flex; align-items: center; justify-content: center; }
-        .maps-grid { 
-            position: absolute; width: 100%; height: 100%; 
-            background-image: linear-gradient(#dcdcdc 1px, transparent 1px), linear-gradient(90deg, #dcdcdc 1px, transparent 1px);
-            background-size: 50px 50px; opacity: 0.5;
+        .result-url {
+            color: #008000;
+            font-size: 13px;
+            margin: 2px 0;
+            word-wrap: break-word;
         }
 
-        /* НОВОСТИ (2010) */
-        #roogle-news-view { display: none; padding: 20px; margin-bottom: 60px; }
-        .news-container { max-width: 800px; margin: 0 auto; }
-        .news-header-block { border-bottom: 2px solid #3366cc; padding-bottom: 5px; margin-bottom: 20px; display: flex; align-items: center; gap: 15px;}
-        .news-card { margin-bottom: 25px; }
-        .news-card h4 { margin: 0 0 5px 0; font-size: 16px; }
-        .news-card h4 a { color: #1122cc; text-decoration: none; }
-        .news-card .news-meta { color: #666; font-size: 11px; margin-bottom: 5px; }
-
-        /* GMAIL (2010) */
-        #roogle-gmail-view { display: none; height: calc(100vh - 30px); background: #f1f5fa; }
-        .gmail-header { background: #f1f5fa; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #cfd6e0;}
-        .gmail-logo { font-size: 22px; font-weight: bold; color: #555; }
-        .gmail-logo span { color: #dd4b39; }
-        .gmail-layout { display: flex; height: calc(100vh - 85px); }
-        .gmail-sidebar { width: 180px; padding: 15px 10px; flex-shrink: 0; }
-        .gmail-btn-compose { 
-            background: #dd4b39; color: #fff; border: 1px solid #b0281a; 
-            padding: 7px 20px; font-weight: bold; border-radius: 2px; width: 100%; cursor: pointer; margin-bottom: 15px;
+        .result-snippet {
+            color: #333333;
+            line-height: 1.4;
         }
-        .gmail-menu { list-style: none; padding: 0; margin: 0; }
-        .gmail-menu li { padding: 5px 8px; color: #222; cursor: pointer; border-radius: 3px; }
-        .gmail-menu li.active { font-weight: bold; background: #dfecf7; color: #000; }
-        .gmail-main { flex-grow: 1; background: #fff; border: 1px solid #cfd6e0; margin: 10px 15px 15px 0; border-radius: 3px; display: flex; flex-direction: column; }
-        .gmail-tools { padding: 8px; border-bottom: 1px solid #efefef; background: #f8f8f8; display: flex; gap: 10px; }
-        .gmail-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        .gmail-table tr { border-bottom: 1px solid #f1f1f1; cursor: pointer; }
-        .gmail-table tr:hover { background: #f2f7fa; box-shadow: inset 1px 0 0 #dd4b39; }
-        .gmail-table tr.unread { font-weight: bold; background: #fcfcfc; }
-        .gmail-table td { padding: 8px; vertical-align: middle; }
-        .gmail-table .col-check { width: 20px; }
-        .gmail-table .col-star { width: 20px; color: #ffcc00; }
-        .gmail-table .col-sender { width: 150px; }
-        .gmail-table .col-time { width: 80px; text-align: right; color: #666; font-weight: normal; }
 
-        /* Скрытие технических блоков */
-        #roogle-results-view { display: none; }
-        #roogle-publish-view { display: none; }
+        .status-message {
+            font-size: 14px;
+            color: #555555;
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
 
-    <div id="gbar-container">
-        <div class="left-links">
-            <a href="#" id="gbar-web" class="active" onclick="changeTab('web')">Веб</a>
-            <a href="#" id="gbar-video" onclick="changeTab('video')">Видео</a>
-            <a href="#" id="gbar-maps" onclick="changeTab('maps')">Карты</a>
-            <a href="#" id="gbar-news" onclick="changeTab('news')">Новости</a>
-            <a href="#" id="gbar-gmail" onclick="changeTab('gmail')">Gmail</a>
-        </div>
-        <div class="right-links">
-            <span class="secret-btn" id="goToPublishBtn">Publish Your Site</span>
-        </div>
+    <table class="header-table">
+        <tr>
+            <td style="width: 130px;">
+                <a href="#" class="logo" onclick="window.location.reload(); return false;">
+                    <span class="red-letter">R</span><span class="black-letters">oogle</span>
+                </a>
+            </td>
+            <td class="search-box-container">
+                <form id="searchForm" action="#" onsubmit="performSearch(); return false;">
+                    <table class="search-table">
+                        <tr>
+                            <td class="input-cell">
+                                <input type="text" id="queryInput" class="search-input" autocomplete="off" value="">
+                            </td>
+                            <td class="button-cell">
+                                <input type="submit" class="search-button" value="Найти">
+                            </td>
+                        </tr>
+                    </table>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <hr style="border: 0; border-top: 1px solid #e5e5e5; margin-bottom: 20px;">
+
+    <div class="results-container">
+        <div id="output" class="status-message">Введите запрос для поиска по базе данных.</div>
     </div>
 
+    <script type="text/javascript">
+        // Данные авторизации Supabase, переданные вами
+        var SUPABASE_URL = "https://gxlzguejcplmioivnswr.supabase.co";
+        var SUPABASE_KEY = "sb_publishable_v_84y4xfIhVXDEPvKUv8SQ_ePfDkoKN";
 
-    <div id="roogle-search-view" class="tab-content">
-        <div class="main-wrapper">
-            <div class="roogle-logo">
-                <span class="r">R</span><span class="o1">o</span><span class="o2">o</span><span class="g">g</span><span class="l">l</span><span class="e">e</span>
-            </div>
-            <div class="search-form-container">
-                <input type="text" id="home-search-input" class="google-input" autofocus>
-                <div class="buttons-row">
-                    <button class="google-btn" onclick="triggerSearch('web')">Поиск в Roogle</button>
-                    <button class="google-btn" onclick="alert('Вам повезло!')">Мне повезёт!</button>
-                </div>
-            </div>
-        </div>
-    </div>
+        function performSearch() {
+            var query = document.getElementById("queryInput").value;
+            var outputDiv = document.getElementById("output");
 
-
-    <div id="roogle-results-view">
-        <div class="results-header">
-            <div class="mini-logo" onclick="resetToHome()">
-                <span class="r">R</span><span class="o1">o</span><span class="o2">o</span><span class="g">g</span><span class="l">l</span><span class="e">e</span>
-            </div>
-            <input type="text" id="results-search-input" class="google-input">
-            <button class="google-btn" id="results-search-btn">Поиск</button>
-        </div>
-        <div class="results-layout">
-            <div class="results-sidebar">
-                <ul>
-                    <li class="active" id="sidebar-status-text">Все результаты</li>
-                    <li>Сайты партнеров</li>
-                    <li>Поиск по блогам</li>
-                    <li>Архив интернета</li>
-                </ul>
-            </div>
-            <div class="results-main" id="results-list">
-                </div>
-        </div>
-    </div>
-
-
-    <div id="roogle-maps-view" class="tab-content">
-        <div class="maps-layout">
-            <div class="maps-sidebar">
-                <div class="roogle-logo" style="font-size: 35px; margin-bottom:15px; cursor:pointer;" onclick="resetToHome()">
-                    <span class="r">R</span><span class="o1">o</span><span class="o2">o</span><span class="g">g</span><span class="l">l</span><span class="e">e</span><span style="font-size:16px; color:#666; font-family:Arial;"> Карты</span>
-                </div>
-                <h2>Поиск маршрута</h2>
-                <label>Точка А:</label>
-                <input type="text" class="maps-input" value="Мой компьютер (localhost)">
-                <label>Точка Б:</label>
-                <input type="text" class="maps-input" placeholder="Введите адрес назначения...">
-                <button class="google-btn" style="width:100%; height:32px;" onclick="alert('Маршруты эпохи 2010 строятся локально...')">Проложить маршрут</button>
-            </div>
-            <div class="maps-canvas">
-                <div class="maps-grid"></div>
-                <div style="text-align:center; color:#555; z-index:1; font-weight:bold; background:#fff; padding:15px; border:1px solid #ccc;">
-                    [ Сетка Роугл-Карт 2010 ]<br>
-                    <span style="font-size:11px; font-weight:normal;">Используйте колесико мыши для масштабирования (эмуляция)</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
-    <div id="roogle-news-view" class="tab-content">
-        <div class="news-container">
-            <div class="news-header-block">
-                <div class="roogle-logo" style="font-size: 40px; cursor:pointer;" onclick="resetToHome()">
-                    <span class="r">R</span><span class="o1">o</span><span class="o2">o</span><span class="g">g</span><span class="l">l</span><span class="e">e</span>
-                </div>
-                <h2 style="margin:0; font-family:'Times New Roman'; font-size:32px; color:#555;">Новости</h2>
-            </div>
-            <div class="news-card">
-                <h4><a href="#" onclick="alert('Новость локальная')">Запущен новый поисковый движок Roogle на архитектуре Supabase</a></h4>
-                <div class="news-meta">IT-Вестник · 1 час назад</div>
-                <p>Разработчики сообщают, что теперь распределенная база данных обрабатывает поисковые индексы сайтов за считанные миллисекунды. Интерфейс полностью оптимизирован под стандарты Web 2.0.</p>
-            </div>
-            <div class="news-card">
-                <h4><a href="#" onclick="alert('Новость локальная')">Эпоха скевоморфизма возвращается в веб-разработку</a></h4>
-                <div class="news-meta">Дизайн и Жизнь · Вчера</div>
-                <p>Пользователи интернета выразили тоску по объемным градиентным кнопкам, глянцевым текстурам и строгим темным статус-барам, критикуя современный «плоский» минимализм.</p>
-            </div>
-        </div>
-    </div>
-
-
-    <div id="roogle-gmail-view" class="tab-content">
-        <div class="gmail-header">
-            <div class="gmail-logo">Roogle <span>Почта</span></div>
-            <div style="font-size:12px; color:#666;"><b>alexander@roogle.com</b> | <a href="#" onclick="resetToHome()">Выйти</a></div>
-        </div>
-        <div class="gmail-layout">
-            <div class="gmail-sidebar">
-                <button class="gmail-btn-compose" onclick="alert('Окно создания письма...')">Написать</button>
-                <ul class="gmail-menu">
-                    <li class="active">Входящие (2)</li>
-                    <li>Помеченные</li>
-                    <li>Отправленные</li>
-                    <li>Черновики</li>
-                    <li>Спам</li>
-                    <li onclick="alert('Корзина пуста')">Корзина</li>
-                </ul>
-            </div>
-            <div class="gmail-main">
-                <div class="gmail-tools">
-                    <button onclick="alert('Действие: Архив')">Архивировать</button>
-                    <button onclick="alert('Действие: Спам')">В спам</button>
-                    <button onclick="alert('Действие: Удалить')">Удалить</button>
-                </div>
-                <table class="gmail-table">
-                    <tr class="unread">
-                        <td class="col-check"><input type="checkbox"></td>
-                        <td class="col-star">★</td>
-                        <td class="col-sender">Supabase Database</td>
-                        <td><b>Ваш API Ключ активирован</b> — Поздравляем, интеграция с таблицей sites выполнена успешно...</td>
-                        <td class="col-time">21:44</td>
-                    </tr>
-                    <tr class="unread">
-                        <td class="col-check"><input type="checkbox"></td>
-                        <td class="col-star">☆</td>
-                        <td class="col-sender">Брат</td>
-                        <td><b>Твоя рабочая станция</b> — Зацени сборку, накатил чистую Windows 7, всё летает!</td>
-                        <td class="col-time">Вчера</td>
-                    </tr>
-                    <tr>
-                        <td class="col-check"><input type="checkbox"></td>
-                        <td class="col-star">★</td>
-                        <td class="col-sender">Jan (Студия)</td>
-                        <td><b>Сюжет для игры</b> — Посмотрел наработки по Farewell Freedom, движок CopperCube тащит.</td>
-                        <td class="col-time">04 июл</td>
-                    </tr>
-                </table>
-            </div>
-        </div>
-    </div>
-
-
-    <div class="roogle-footer" id="global-footer">
-        <div>
-            <a href="#">Реклама</a>
-            <a href="#">Адреса</a>
-            <a href="#">О Roogle</a>
-        </div>
-        <div>
-            <button class="create-site-btn" id="footerCreateBtn">Создать сайт</button>
-            <a href="#">Настройки</a>
-        </div>
-    </div>
-
-
-    <div id="roogle-publish-view">
-        <h1>Roogle Webmaster - Публикация сайта</h1>
-        <p>Добавьте ваш ресурс в поисковый индекс Roogle. Поля со звездочкой (*) обязательны для заполнения.</p>
-        
-        <form id="publishForm">
-            <label for="name">Имя сайта *</label><br>
-            <input type="text" id="name" required><br><br>
-
-            <label for="description">Описание *</label><br>
-            <textarea id="description" rows="5" cols="40" required></textarea><br><br>
-
-            <label for="url">URL сайта *</label><br>
-            <input type="url" id="url" placeholder="https://" required><br><br>
-
-            <label for="icon">URL иконки сайта (по желанию)</label><br>
-            <input type="url" id="icon" placeholder="https://"><br><br>
-
-            <button type="submit">Опубликовать сайт</button>
-        </form>
-
-        <p id="statusMsg"></p>
-        <br>
-        <a href="#" id="backToSearchBtn">← Вернуться в Roogle</a>
-    </div>
-
-
-    <script>
-        // 1. Инициализация Supabase клиента
-        const supabaseUrl = 'https://wuvrqajjwppjttbfiksq.supabase.co';
-        const supabaseKey = 'sb_publishable_vtEBntK6rmDHjuhYjgwMWA_Px2a4q0O';
-        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
-
-        // Хранение текущего типа поиска (web или video)
-        let currentSearchMode = 'web';
-
-        // Элементы управления
-        const gbar = document.getElementById('gbar-container');
-        const globalFooter = document.getElementById('global-footer');
-        const publishView = document.getElementById('roogle-publish-view');
-        const resultsView = document.getElementById('roogle-results-view');
-
-        // Все контентные вкладки Roogle
-        const tabs = {
-            'web': document.getElementById('roogle-search-view'),
-            'video': document.getElementById('roogle-search-view'), // Видео делит общую поисковую строку на главной
-            'maps': document.getElementById('roogle-maps-view'),
-            'news': document.getElementById('roogle-news-view'),
-            'gmail': document.getElementById('roogle-gmail-view')
-        };
-
-        // Обработчики кнопок перехода на Голую страницу Вебмастера
-        document.getElementById('goToPublishBtn').addEventListener('click', showPublishPage);
-        document.getElementById('footerCreateBtn').addEventListener('click', showPublishPage);
-        document.getElementById('backToSearchBtn').addEventListener('click', hidePublishPage);
-
-        // Поисковые события
-        const homeInput = document.getElementById('home-search-input');
-        const resultsInput = document.getElementById('results-search-input');
-        
-        document.getElementById('results-search-btn').addEventListener('click', () => triggerSearch('current'));
-        homeInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') triggerSearch(currentSearchMode); });
-        resultsInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') triggerSearch('current'); });
-
-        // Переключение вкладок GBar
-        function changeTab(tabName) {
-            currentSearchMode = tabName;
-            
-            // Сброс активного класса в GBar
-            document.querySelectorAll('#gbar-container .left-links a').forEach(a => a.classList.remove('active'));
-            document.getElementById(`gbar-${tabName}`).classList.add('active');
-
-            // Скрываем результаты и публикацию
-            resultsView.style.display = 'none';
-            publishView.style.display = 'none';
-            
-            // Скрываем все блоки вкладок и показываем нужный
-            for (let key in tabs) { tabs[key].style.display = 'none'; }
-            tabs[tabName].style.display = 'block';
-
-            // Настройка отображения футера (в картах и почте он скрыт ради пространства)
-            if (tabName === 'maps' || tabName === 'gmail') {
-                globalFooter.style.display = 'none';
-            } else {
-                globalFooter.style.display = 'flex';
+            if (!query || query.trim() === "") {
+                outputDiv.innerHTML = "Задан пустой поисковый запрос.";
+                return;
             }
 
-            if (tabName === 'web' || tabName === 'video') {
-                homeInput.value = '';
-                homeInput.focus();
-            }
-        }
+            outputDiv.innerHTML = "Идёт поиск...";
 
-        // Возврат на главную кликом на логотип
-        function resetToHome() {
-            changeTab('web');
-        }
-
-        // Переключение на секретную страницу
-        function showPublishPage(e) {
-            if(e) e.preventDefault();
-            gbar.style.display = 'none';
-            globalFooter.style.display = 'none';
-            for (let key in tabs) { tabs[key].style.display = 'none'; }
-            resultsView.style.display = 'none';
-            publishView.style.display = 'block';
-        }
-
-        function hidePublishPage(e) {
-            if(e) e.preventDefault();
-            gbar.style.display = 'flex';
-            publishView.style.display = 'none';
-            changeTab('web');
-        }
-
-        // Роутер обработки поискового запроса
-        function triggerSearch(mode) {
-            let targetMode = mode === 'current' ? currentSearchMode : mode;
-            let query = (resultsView.style.display === 'block') ? resultsInput.value : homeInput.value;
+            // Собираем старый добрый XMLHttpRequest для совместимости с IE9+ и старыми Opera/Firefox
+            var xhr = new XMLHttpRequest();
             
-            if (!query || !query.trim()) return;
-            executeDatabaseSearch(query.trim(), targetMode);
-        }
+            // Формируем полнотекстовый URI запрос к Supabase REST API (фильтрация по заголовку или описанию через ilike)
+            var encodedQuery = encodeURIComponent("%" + query + "%");
+            var url = SUPABASE_URL + "/rest/v1/pages?select=*&or=(title.ilike." + encodedQuery + ",description.ilike." + encodedQuery + ")";
 
-        // Запрос к Supabase и рендеринг выдачи
-        async function executeDatabaseSearch(query, mode) {
-            const listContainer = document.getElementById('results-list');
-            const statusText = document.getElementById('sidebar-status-text');
+            xhr.open("GET", url, true);
             
-            listContainer.innerHTML = 'Подождите, Roogle сканирует индекс базы данных...';
+            // Передаем заголовки авторизации
+            xhr.setRequestHeader("apikey", SUPABASE_KEY);
+            xhr.setRequestHeader("Authorization", "Bearer " + SUPABASE_KEY);
 
-            // Синхронизация строк ввода и экранов
-            homeInput.value = query;
-            resultsInput.value = query;
-            
-            // Скрываем главную, включаем экран выдачи
-            document.getElementById('roogle-search-view').style.display = 'none';
-            resultsView.style.display = 'block';
-            globalFooter.style.display = 'flex'; // Возвращаем футер внизу выдачи
-
-            if (mode === 'video') {
-                statusText.innerText = 'Видео результаты';
-            } else {
-                statusText.innerText = 'Все результаты';
-            }
-
-            try {
-                // Регистронезависимый поиск по колонкам name и description
-                const { data, error } = await supabase
-                    .from('sites')
-                    .select('*')
-                    .or(`name.ilike.%${query}%,description.ilike.%${query}%`);
-
-                if (error) throw error;
-
-                // Если в базе пусто
-                if (!data || data.length === 0) {
-                    listContainer.innerHTML = `
-                        <div style="font-size: 14px; margin-top: 20px;">
-                            <p>По запросу <b>${escapeHtml(query)}</b> в режиме <i>${mode === 'video' ? 'Видео' : 'Веб'}</i> ничего не найдено.</p>
-                            <p>Советы:</p>
-                            <ul>
-                                <li>Проверьте раскладку клавиатуры.</li>
-                                <li>Попробуйте ввести более общие слова.</li>
-                                <li>Перейдите в вебмастер и добавьте этот сайт самостоятельно.</li>
-                            </ul>
-                        </div>
-                    `;
-                    return;
-                }
-
-                // Очистка контейнера перед выводом
-                listContainer.innerHTML = '';
-
-                data.forEach(site => {
-                    const item = document.createElement('div');
-                    
-                    if (mode === 'video') {
-                        // Кастомный шаблон вывода под Видео-вкладку
-                        item.className = 'video-item';
-                        item.innerHTML = `
-                            <div class="video-thumb">
-                                <div class="play-icon">▶</div>
-                                <div class="duration">3:45</div>
-                            </div>
-                            <div>
-                                <h3 style="font-size:16px; margin:0;"><a href="${escapeHtml(site.url)}" target="_blank">${escapeHtml(site.name)}</a></h3>
-                                <div class="result-url" style="font-size:12px;">${escapeHtml(site.url)}</div>
-                                <div style="color:#666; font-size:12px; margin-top:4px;">${escapeHtml(site.description)}</div>
-                            </div>
-                        `;
+            xhr.onreadystatechange = function () {
+                if (xhr.readyState === 4) {
+                    if (xhr.status === 200) {
+                        var data = JSON.parse(xhr.responseText);
+                        renderResults(data);
                     } else {
-                        // Стандартный текстовый шаблон (Веб)
-                        item.className = 'result-item';
-                        const iconImg = site.icon_url 
-                            ? `<img src="${escapeHtml(site.icon_url)}" class="result-icon" onerror="this.style.display='none'">` 
-                            : '';
-                        item.innerHTML = `
-                            <h3><a href="${escapeHtml(site.url)}" target="_blank">${escapeHtml(site.name)}</a></h3>
-                            <div class="result-url">${iconImg}${escapeHtml(site.url)}</div>
-                            <div class="result-desc">${escapeHtml(site.description)}</div>
-                        `;
+                        outputDiv.innerHTML = "Ошибка при обращении к серверу базы данных (Статус: " + xhr.status + ").";
                     }
-                    listContainer.appendChild(item);
-                });
-
-            } catch (err) {
-                listContainer.innerHTML = `<span style="color:red; font-weight:bold;">Ошибка обращения к Supabase RLS: ${err.message}</span>`;
-                console.error(err);
-            }
-        }
-
-        // Защита от инъекций (XSS)
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
-        // Обработка формы создания записи в Supabase
-        document.getElementById('publishForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const statusMsg = document.getElementById('statusMsg');
-            statusMsg.innerText = 'Внесение данных в таблицу public.sites...';
-            statusMsg.style.color = 'black';
-
-            const payload = {
-                name: document.getElementById('name').value,
-                description: document.getElementById('description').value,
-                url: document.getElementById('url').value,
-                icon_url: document.getElementById('icon').value || null
+                }
             };
 
-            const { data, error } = await supabase
-                .from('sites')
-                .insert([payload]);
+            xhr.send();
+        }
 
-            if (error) {
-                statusMsg.innerText = 'Ошибка выполнения транзакции: ' + error.message;
-                statusMsg.style.color = 'red';
-            } else {
-                statusMsg.innerText = 'Успешно! Ресурс успешно проиндексирован поисковым ботом Roogle.';
-                statusMsg.style.color = 'green';
-                document.getElementById('publishForm').reset();
+        function renderResults(results) {
+            var outputDiv = document.getElementById("output");
+            
+            if (!results || results.length === 0) {
+                outputDiv.innerHTML = "Ничего не найдено. На дворе 2012 год, добавьте больше страниц в таблицу Supabase!";
+                return;
             }
-        });
+
+            var html = "";
+            for (var i = 0; i < results.length; i++) {
+                var item = results[i];
+                html += '<div class="result-item">' +
+                            '<a href="' + escapeHtml(item.url) + '" class="result-title" target="_blank">' + escapeHtml(item.title) + '</a>' +
+                            '<div class="result-url">' + escapeHtml(item.url) + '</div>' +
+                            '<div class="result-snippet">' + escapeHtml(item.description) + '</div>' +
+                        '</div>';
+            }
+            outputDiv.innerHTML = html;
+        }
+
+        // Безопасное экранирование строк без использования современных фич
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, "&amp;")
+                      .replace(/</g, "&lt;")
+                      .replace(/>/g, "&gt;")
+                      .replace(/"/g, "&quot;")
+                      .replace(/'/g, "&#039;");
+        }
     </script>
 </body>
 </html>
